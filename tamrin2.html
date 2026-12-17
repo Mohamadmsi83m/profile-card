@@ -1,0 +1,13 @@
+<html>
+<body>
+<p id="output"></p>
+<script>
+var today = new Date();
+var weekDays = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+alert(today.getDay());
+output.innerHTML = "today is " + weekDays[today.getDay()] +
+" tomorrow is " + weekDays[(today.getDay() + 1) % 7] +
+" yesterday was " + weekDays[(today.getDay() + 6) % 7];
+</script>
+</body>
+</html> 

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>آخرین بلوک اتریوم</title>
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0b1120, #19233c);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            color: #fff;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(8px);
+            padding: 40px 48px;
+            border-radius: 32px;
+            border: 1px solid rgba(255,255,255,0.06);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+            text-align: center;
+            max-width: 480px;
+            width: 90%;
+        }
+        h1 {
+            font-size: 1.9rem;
+            font-weight: 600;
+            margin: 0 0 6px 0;
+            color: #b6d4fe;
+        }
+        .sub {
+            color: #8a9bb5;
+            font-size: 0.9rem;
+            margin-bottom: 28px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            padding-bottom: 14px;
+        }
+        .block-number {
+            font-size: 4.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            padding: 12px 0 8px 0;
+            letter-spacing: 2px;
+        }
+        .status {
+            margin: 24px 0 20px 0;
+            padding: 12px 14px;
+            border-radius: 40px;
+            background: rgba(0,0,0,0.35);
+            font-size: 0.9rem;
+            color: #b0c7e7;
+            border: 1px solid rgba(255,255,255,0.04);
+        }
+        .btn {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            border: none;
+            color: #0b1120;
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 12px 30px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.25s;
+            box-shadow: 0 8px 18px rgba(245, 158, 11, 0.25);
+        }
+        .btn:hover {
+            transform: scale(1.03);
+            box-shadow: 0 10px 24px rgba(245, 158, 11, 0.4);
+        }
+        .loading {
+            opacity: 0.7;
+            animation: pulse 1.4s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 0.5; }
+            50% { opacity: 1; }
+            100% { opacity: 0.5; }
+        }
+        .error {
+            color: #f87171;
+        }
+        .success {
+            color: #6ee7b7;
+        }
+        .rpc-info {
+            font-size: 0.7rem;
+            color: #6b7b9a;
+            margin-top: 12px;
+            word-break: break-all;
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>⛓️ آخرین بلوک</h1>
+    <div class="sub">شبکه اصلی اتریوم</div>
+
+    <div class="block-number" id="blockNumber">—</div>
+    <div class="status" id="status"><span class="loading">⏳ در حال اتصال...</span></div>
+    <button class="btn" id="refreshBtn">🔄 بروزرسانی</button>
+    <div class="rpc-info" id="rpcInfo">در حال اتصال...</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/web3@1.10.0/dist/web3.min.js">
+</script>
+
+<script>
+    (function() {
+        // لیست RPC های پشتیبان (مرتب بر اساس اولویت)
+        const RPC_LIST = [
+            'https://rpc.ankr.com/eth',
+            'https://ethereum.publicnode.com',
+            'https://eth.llamarpc.com',
+            'https://cloudflare-eth.com',
+            'https://mainnet.infura.io/v3/9aa3d95b3bc440fa88ea12eaa4456161',
+            'https://eth-mainnet.g.alchemy.com/v2/demo'
+        ];
+
+        let currentRpcIndex = 0;
+        const blockEl = document.getElementById('blockNumber');
+        const statusEl = document.getElementById('status');
+        const rpcInfoEl = document.getElementById('rpcInfo');
+        const refreshBtn = document.getElementById('refreshBtn');
+
+        async function fetchBlock() {
+            // غیرفعال کردن دکمه تا پایان درخواست
+            refreshBtn.disabled = true;
+            refreshBtn.style.opacity = '0.5';
+            refreshBtn.textContent = '⏳ در حال دریافت...';
+
+            statusEl.innerHTML = '<span class="loading">⏳ در حال اتصال...</span>';
+            statusEl.className = 'status';
+            blockEl.textContent = '…';
+
+            // از اولین RPC شروع کن (هر بار از ابتدا)
+            currentRpcIndex = 0;
+
+            for (let i = 0; i < RPC_LIST.length; i++) {
+                const rpc = RPC_LIST[i];
+                rpcInfoEl.textContent = `🔄 تلاش ${i+1} از ${RPC_LIST.length}: ${rpc}`;
+                
+                try {
+                    const web3 = new Web3(new Web3.providers.HttpProvider(rpc, {
+                        timeout: 10000 // 10 ثانیه مهلت
+                    }));
+
+                    const blockHex = await web3.eth.getBlockNumber();
+                    const blockNumber = parseInt(blockHex, 16);
+
+                    // موفقیت
+                    blockEl.textContent = blockNumber.toLocaleString();
+                    statusEl.innerHTML = '✅ متصل • به‌روز';
+                    statusEl.className = 'status success';
+                    rpcInfoEl.textContent = `✅ اتصال موفق با: ${rpc}`;
+                    rpcInfoEl.style.color = '#6ee7b7';
+                    refreshBtn.disabled = false;
+                    refreshBtn.style.opacity = '1';
+                    refreshBtn.textContent = '🔄 بروزرسانی';
+                    return;
+
+                } catch (err) {
+                    console.warn(`RPC ${rpc} کار نکرد:`, err.message);
+                    // ادامه به RPC بعدی
+                }
+            }
+
+            // اگر همه RPC ها شکست خوردند
+            blockEl.textContent = '⚠️';
+            statusEl.innerHTML = '❌ همه RPC ها قطع هستند';
+            statusEl.className = 'status error';
+            rpcInfoEl.textContent = '❌ هیچ RPC در دسترس نیست. VPN خود را بررسی کن.';
+            rpcInfoEl.style.color = '#f87171';
+            refreshBtn.disabled = false;
+            refreshBtn.style.opacity = '1';
+            refreshBtn.textContent = '🔄 بروزرسانی';
+        }
+
+        refreshBtn.addEventListener('click', fetchBlock);
+        window.addEventListener('load', fetchBlock);
+    })();
+</script>
+</body>
+</html>

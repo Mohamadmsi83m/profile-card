@@ -1,0 +1,36 @@
+<html>
+<head>
+    <title>حدس عدد</title>
+</head>
+<body>
+
+<script>
+    // متغیرهای جدید با نام‌های کاملاً متفاوت
+    let targetNumber = Math.floor(Math.random() * 10) + 1;
+    let playerInput;
+    let maxTries = 5;
+    let maxLimit = 10;
+
+    for (let round = 1; round <= maxTries; round++) {
+
+        playerInput = Number(prompt("یک عدد بین 1 تا " + maxLimit + " وارد کن:"));
+
+        if (playerInput === targetNumber) {
+            alert("🎉 درست گفتی! برنده شدی!");
+            break;
+        } else {
+
+            if (round === maxTries) {
+                alert("💔 بازی رو باختی! عدد درست: " + targetNumber);
+            } else {
+                alert("❌ اشتباه بود! دوباره تلاش کن.");
+            }
+
+        }
+
+    }
+
+</script>
+
+</body>
+</html>
